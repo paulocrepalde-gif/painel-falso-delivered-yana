@@ -563,7 +563,9 @@ function buildModel(raw) {
   var h = -1;
   for (var i = 0; i < Math.min(D.length, 15); i++) {
     var hn = D[i].map(norm);
-    if (hn.indexOf('estacao') >= 0 && hn.indexOf('total') >= 0) { h = i; break; }
+    if (hn.indexOf('estacao') >= 0 && D[i].some(function (v) {
+      return parseDayLabel(v, ty, tm) !== null;
+    })) { h = i; break; }
   }
   if (h >= 0) {
     var H = D[h].map(norm);
@@ -1422,7 +1424,7 @@ function renderBanners(M) {
   if (S.error) b += '<div class="banner err"><b>Não foi possível atualizar agora:</b> ' + esc(S.error) + '. Mostrando os últimos dados carregados; nova tentativa automática em instantes.</div>';
   if (M.carregando.length) b += '<div class="banner warn"><b>⏳ A planilha ainda está importando os dados</b> (IMPORTRANGE em "Carregando…") nas abas: <b>' + M.carregando.map(esc).join(', ') + '</b>. Deixe a planilha aberta alguns minutos; o painel tenta de novo sozinho a cada 30 segundos.</div>';
   if (M.semAcesso.length) b += '<div class="banner err"><b>Acesso não liberado</b> nas abas: <b>' + M.semAcesso.map(esc).join(', ') + '</b>. Na planilha, passe o mouse na célula com #REF! e clique em <b>Permitir acesso</b>.</div>';
-  if (!M.days.length && M.carregando.indexOf('Diária por estação') < 0 && M.semAcesso.indexOf('Diária por estação') < 0) b += '<div class="banner err">Não encontrei a linha de cabeçalho da aba <b>Diária por estação</b> (precisa ter "Estação", as datas e "Total" na mesma linha, até a linha 15).</div>';
+  if (!M.days.length && M.carregando.indexOf('Diária por estação') < 0 && M.semAcesso.indexOf('Diária por estação') < 0) b += '<div class="banner err">Não encontrei a linha de cabeçalho da aba <b>Diária por estação</b> (precisa ter "Estação" e datas válidas na mesma linha, até a linha 15).</div>';
   $('banners').innerHTML = b;
 }
 function renderStatus() {
